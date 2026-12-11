@@ -9,7 +9,8 @@ for result in j['results']:
         y,m=divmod(today.year*12+today.month-1-offset,12)
         m+=1
         month=f'{y-1911}{m:02d}'
-        if offset>2 and sum(k[0]==month for k in merged)>500: continue
+        refresh = offset<=3 and today.hour==9 or offset<=12 and today.weekday()==0 and today.hour==9 or today.day==1 and today.hour==9
+        if not refresh and sum(k[0]==month for k in merged)>500: continue
         url=f'https://mopsov.twse.com.tw/nas/t21/{market}/t21sc03_{y-1911}_{m}.csv'
         try:
             with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0'}),timeout=25) as response:
