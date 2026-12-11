@@ -19,10 +19,10 @@ class Cells(HTMLParser):
 now=datetime.datetime.now(datetime.timezone.utc)
 rows={c:v for m in j.values() for c,v in m.get('rows',{}).items()}
 priority=['8443','1476','1477','2903','8454','8044','2912','5903']
-codes=sorted(rows,key=lambda c:(c not in priority, bool(out.get(c,{}).get('business')),out.get(c,{}).get('checked',''),c))
+eligible=[c for c in rows if not out.get(c,{}).get('checked') or (now-datetime.datetime.fromisoformat(out[c]['checked'])).days >= (30 if out[c].get('business') else 1)]
+codes=sorted(eligible,key=lambda c:(c not in priority, bool(out.get(c,{}).get('business')),out.get(c,{}).get('checked',''),c))
 for code in codes[:30]:
     old=out.get(code,{})
-    if old.get('checked') and (now-datetime.datetime.fromisoformat(old['checked'])).days<30:continue
     try:
         params=urllib.parse.urlencode(dict(co_id=code,TYPEK='all',step='1',firstin='1',off='1'))
         req=urllib.request.Request('https://mopsov.twse.com.tw/mops/web/ajax_t05st03',data=params.encode(),headers={'User-Agent':'Mozilla/5.0','Referer':'https://mopsov.twse.com.tw/mops/web/t05st03'})
