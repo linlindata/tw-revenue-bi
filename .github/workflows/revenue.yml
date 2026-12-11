@@ -23,6 +23,8 @@ jobs:
         continue-on-error: true
       - run: python3 scripts/companies.py
         continue-on-error: true
+      - run: python3 scripts/business.py
+        continue-on-error: true
       - run: python3 scripts/backfill.py
         continue-on-error: true
       - run: |
