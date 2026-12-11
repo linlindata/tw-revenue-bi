@@ -2,7 +2,7 @@ name: Revenue update and Pages
 on:
   workflow_dispatch:
   schedule:
-    - cron: '17 1 * * *'
+    - cron: '17 * * * *'
   push:
     branches: [main]
 permissions:
@@ -17,9 +17,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - run: python3 scripts/update.py
         continue-on-error: true
       - run: python3 scripts/backfill.py
+        continue-on-error: true
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
