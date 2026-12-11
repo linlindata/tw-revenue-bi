@@ -21,12 +21,14 @@ jobs:
           ref: main
       - run: python3 scripts/update.py
         continue-on-error: true
+      - run: python3 scripts/companies.py
+        continue-on-error: true
       - run: python3 scripts/backfill.py
         continue-on-error: true
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add public/data/revenue.json
+          git add public/data/
           git diff --cached --quiet || (git commit -m 'Update official revenue data' && git push)
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
