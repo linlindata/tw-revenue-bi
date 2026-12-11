@@ -1,0 +1,18 @@
+function climate(){
+const end=$('to').value, market=$('market').value, industry=$('industry').value, company=$('search').value;
+const base=data.filter(r=>(!market||r.market===market)&&r.month<=end), months=[...new Set(base.map(r=>r.month))].sort();
+const shift=(m,n)=>{let a=Number(m.slice(0,-2))*12+Number(m.slice(-2))-1+n;return String(Math.floor(a/12))+String(a%12+1).padStart(2,'0')};
+const index=new Map();for(const r of base){if(!index.has(r.month))index.set(r.month,[]);index.get(r.month).push(r)}
+const calc=(rows)=>{let a=rows.filter(r=>r.rev!=null&&r.last>0);return a.length?pct(sum(a,'rev'),sum(a,'last')):null};
+const period=(pred,n,offset=0)=>{let rows=[];for(let i=offset;i<offset+n;i++){let a=(index.get(shift(end,-i))||[]).filter(pred).filter(r=>r.rev!=null&&r.last>0);if(!a.length)return null;rows.push(...a)}return calc(rows)};
+const pred=r=>(!industry||r.industry===industry)&&(!company||r.code===company), latest=(index.get(end)||[]).filter(pred), valid=latest.filter(r=>r.yoy!=null), y=calc(latest), q=period(pred,3), prev=period(pred,3,3), annual=period(pred,12), state=(a,b)=>a==null||b==null?'資料不足':a>=0?(a>=b?'加速成長':'成長放緩'):(a>=b?'逐步復甦':'持續衰退');
+const selected=latest[0], peer=r=>r.industry===(selected?.industry||industry)&&r.code!==company;
+const gap=company&&y!=null&&calc((index.get(end)||[]).filter(peer))!=null?y-calc((index.get(end)||[]).filter(peer)):null;
+$('climateTitle').textContent=company?(data.find(r=>r.code===company)?.name||company)+'｜個別公司分析':(industry||'整體市場')+'｜營收景氣';
+$('climateKpis').innerHTML=[['單月年增率',rate(y)],['近3月累計年增率',rate(q)],['近12月累計年增率',rate(annual)],['景氣動能',state(q,prev)],[company?'同業差距':'衰退企業占比',company?(gap==null?'—':fixed(gap)+' pp'):valid.length?rate(100*valid.filter(r=>r.yoy<0).length/valid.length):'—'],['當月公司數',latest.length+' 家']].map(([k,v])=>'<div class="kpi"><label>'+k+'</label><strong>'+esc(v)+'</strong></div>').join('');
+const series=months.map(m=>[m,calc((index.get(m)||[]).filter(pred)),company?calc((index.get(m)||[]).filter(peer)):null]);
+draw('climateTrend',(g,w,h)=>{let vals=series.flatMap(r=>r.slice(1)).filter(v=>v!=null), cap=Math.max(10,...vals.map(Math.abs)), X=i=>48+i*(w-65)/Math.max(1,series.length-1),Y=v=>20+(h-60)*(1-v/cap)/2;g.strokeStyle='#94a3b8';g.beginPath();g.moveTo(48,Y(0));g.lineTo(w-17,Y(0));g.stroke();for(let k of [-1,0,1])g.fillText(Math.round(k*cap)+'%',0,Y(k*cap));for(let k=1;k<=(company?2:1);k++){g.strokeStyle=k===1?'#1764a5':'#d97706';g.fillStyle=g.strokeStyle;g.beginPath();let started=false;series.forEach((r,i)=>{if(r[k]==null){started=false;return}let x=X(i),y=Y(r[k]);started?g.lineTo(x,y):g.moveTo(x,y);started=true;g.fillRect(x-2,y-2,4,4)});g.stroke()}g.fillStyle='#64748b';series.forEach((r,i)=>{if(i%Math.max(1,Math.ceil(series.length/6))===0)g.fillText(dateFmt(r[0]),X(i)-15,h-8)})});
+let groups=new Map();for(let r of (index.get(end)||[])){if(industry&&r.industry!==industry)continue;let key=industry||company?r.code:r.industry;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r)}
+$('climateRows').innerHTML=[...groups].map(([key,rows])=>{let p=industry||company?r=>r.code===key:r=>r.industry===key;let a=period(p,3),b=period(p,3,3);return {key,rows,y:calc(rows),a,b}}).sort((a,b)=>(b.y??-Infinity)-(a.y??-Infinity)).map(x=>'<tr><td><button class="drill" data-key="'+esc(x.key)+'">'+esc(industry||company?x.rows[0].name:x.key)+'</button></td><td>'+rate(x.y)+'</td><td>'+rate(x.a)+'</td><td>'+state(x.a,x.b)+'</td><td>'+x.rows.length+'</td></tr>').join('');
+$('climateRows').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(industry||company)$('search').value=b.dataset.key;else{$('industry').value=b.dataset.key;$('search').value=''}render()});
+}
