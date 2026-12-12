@@ -1,7 +1,8 @@
 let climatePoints=[],climateRowsCache=[];
 function climate(){
 const end=$('to').value,start=$('from').value,market=$('market').value,industry=$('industry').value,company=$('search').value;
-const base=data.filter(r=>(!market||r.market===market)&&r.month<=end), shift=(m,n)=>{let a=Number(m.slice(0,-2))*12+Number(m.slice(-2))-1+n;return String(Math.floor(a/12))+String(a%12+1).padStart(2,'0')};
+const codes=typeof linkedCodeSet==='function'?linkedCodeSet():null;
+const base=data.filter(r=>(!codes||codes.has(r.code))&&(!market||r.market===market)&&r.month<=end), shift=(m,n)=>{let a=Number(m.slice(0,-2))*12+Number(m.slice(-2))-1+n;return String(Math.floor(a/12))+String(a%12+1).padStart(2,'0')};
 const index=new Map(),byGroup=new Map(),byCode=new Map();
 for(const r of base){if(!index.has(r.month))index.set(r.month,[]);index.get(r.month).push(r);for(const [map,k] of [[byGroup,r.industry],[byCode,r.code]]){if(!map.has(k))map.set(k,new Map());let m=map.get(k);if(!m.has(r.month))m.set(r.month,[]);m.get(r.month).push(r)}}
 const valid=r=>r.rev!=null&&r.rev>=0&&r.last>0,calc=rows=>{let a=rows.filter(valid);return a.length?pct(sum(a,'rev'),sum(a,'last')):null};
@@ -9,7 +10,7 @@ const period=(get,n,offset=0)=>{let a=[];for(let i=offset;i<offset+n;i++){let z=
 const get=m=>(company?byCode.get(company)?.get(m):industry?byGroup.get(industry)?.get(m):index.get(m))||[];
 const latest=get(end), selected=latest[0]||base.find(r=>r.code===company), peerIndustry=selected?.industry||industry,peer=m=>(byGroup.get(peerIndustry)?.get(m)||[]).filter(r=>r.code!==company);
 const y=calc(latest),q=period(get,3),prev=period(get,3,3),annual=period(get,12),six=period(get,6),state=(a,b)=>a==null||b==null?'資料不足':Math.abs(a)<1?'近乎持平':a>0?(a>=b?'加速成長':'成長放緩'):(a>=b?'衰退收斂':'衰退擴大'),color=v=>v==null?'neutral':v>0?'positive':v<0?'negative':'neutral',validRows=latest.filter(valid),down=validRows.length?100*validRows.filter(r=>r.rev<r.last).length/validRows.length:null,peerY=company?calc(peer(end)):null,gap=y!=null&&peerY!=null?y-peerY:null;
-$('climateTitle').textContent=(company?(selected?.name||company):industry||'整體市場')+'｜營收景氣';
+$('climateTitle').textContent=(company?(selected?.name||company):industry||(typeof discoveryGroup!=='undefined'&&discoveryGroup?discoveryGroup+(discoveryKeyword?' / '+discoveryKeyword:''):'整體市場'))+'｜營收景氣';
 $('scopePath').textContent=['全市場',industry||(company?peerIndustry:''),company?selected?.name:''].filter(Boolean).join(' / ');
 $('climateSummary').textContent= q==null?'近三個月資料不完整，暫不判讀景氣。': '截至 '+dateFmt(end)+'，近三個月累計營收年增 '+rate(q)+'，'+state(q,prev)+'。'+(company?(gap==null?'同業比較資料不足。':'較同業'+(gap>=0?'高':'低')+' '+fixed(Math.abs(gap))+' 個百分點。'):(down==null?'':'有效樣本中 '+fixed(down,1)+'% 公司營收年衰退。'));
 $('climateKpis').innerHTML=[['單月年增率',rate(y),color(y)],['近3月累計年增率',rate(q),color(q)],['近6月累計年增率',rate(six),color(six)],['近12月累計年增率',rate(annual),color(annual)],['景氣動能',state(q,prev),color(q)], [company?'同業差距':'衰退企業占比',company?(gap==null?'—':(gap>0?'▲ +':gap<0?'▼ ':'— ')+fixed(gap)+' pp'):(down==null?'—':fixed(down,1)+'%'),company?color(gap):'neutral']].map(([k,v,c])=>'<div class="kpi"><label>'+k+'</label><strong class="'+c+'">'+esc(v)+'</strong></div>').join('');
