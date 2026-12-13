@@ -4,7 +4,7 @@
   header{padding:20px clamp(22px,3vw,64px)}
   header h1{font-size:clamp(23px,2vw,32px);line-height:1.35}
   .signature{right:clamp(22px,3vw,64px);top:18px}
-  main{width:100%;max-width:2400px;padding:20px clamp(20px,2.2vw,48px)}
+  main{width:100%;max-width:1320px;padding:20px clamp(18px,2vw,28px)}
   main>*{min-width:0}
   .panel,.kpi{border-radius:12px;box-shadow:0 3px 14px #18345109}
   .panel{padding:20px;min-width:0}
@@ -40,7 +40,7 @@
   .kpis{gap:12px;margin-bottom:12px}
   .kpi{padding:15px 16px}
   .kpi label{font-size:13px;line-height:1.45}
-  .kpi strong{font-size:clamp(21px,1.7vw,32px);line-height:1.25;margin-top:6px;overflow-wrap:anywhere}
+  .kpi strong{font-size:clamp(21px,1.7vw,28px);line-height:1.25;margin-top:6px;overflow-wrap:anywhere}
   .grouped-tabs{grid-template-columns:repeat(3,minmax(95px,1fr)) repeat(2,minmax(150px,1.3fr));margin:12px 0;gap:8px;padding:7px 0;overflow:visible}
   .grouped-tabs button,.grouped-tabs select{font-size:14px;height:42px;padding:8px 12px}
   button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visible{outline:3px solid #147d92;outline-offset:2px}
@@ -48,7 +48,7 @@
   #homePanel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
   #homePanel>.home-hero,#homePanel>#homeMetrics,#homePanel>.home-links,#homePanel>p{grid-column:1/-1;margin:0}
   .home-hero{padding:22px 24px}
-  .home-hero h2{font-size:clamp(28px,2.2vw,40px)}
+  .home-hero h2{font-size:clamp(28px,2.2vw,34px)}
   .home-hero p{font-size:14px;margin:7px 0}
   .home-columns{grid-column:1/-1;gap:14px;margin:0}
   .home-columns section{padding:16px}
@@ -60,7 +60,7 @@
   .home-links{gap:10px}
   .home-links button{min-height:42px;font-size:14px}
   .radar-hero{padding:20px 24px}
-  .radar-hero h2{font-size:clamp(28px,2.4vw,40px)}
+  .radar-hero h2{font-size:clamp(28px,2.4vw,34px)}
   .radar-columns{gap:16px}
   .radar-columns>div{border:1px solid #e0e7ee;border-radius:12px;padding:16px;min-width:0}
   .pulse-panel{padding:18px}
@@ -128,9 +128,11 @@
   .charts .panel:not(.wide) canvas{height:440px}
 }
 @media screen and (min-width:1920px){
-  main{padding-inline:48px}
+  main{padding-inline:28px}
   .panel{padding:24px}
-  .kpi{padding:18px 20px}
-  .charts .panel:not(.wide) canvas{height:500px}
+  .kpi{padding:16px 18px}
+  .charts .panel:not(.wide) canvas{height:440px}
   #homePanel{gap:18px}
 }
+
+@media screen and (min-width:1024px){header{padding-inline:max(24px,calc((100% - 1264px)/2))}.signature{right:max(24px,calc((100% - 1264px)/2))}.home-hero p,.radar-hero p,.report-item p,.pulse-notes{max-width:85ch}.charts .wide canvas,#radarTrend,#climatePanel canvas,#crossTrend,#economyTrend{height:clamp(360px,42vh,480px)!important}.charts .wide #scatter{height:clamp(420px,48vh,580px)!important}.zoomed-chart canvas{height:calc(86vh - 65px)!important}}
