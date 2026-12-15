@@ -188,3 +188,46 @@
  .grouped-tabs select{background:#fff;color:#183d53}
  .grouped-tabs button.active{background:#183d53;color:#fff}
 }
+
+/* Linda — dark research terminal, desktop only. */
+@media screen and (min-width:701px){
+ :root{color-scheme:dark;--desk-bg:#0b1320;--desk-panel:#131f30;--desk-raised:#1a293c;--desk-border:#2b3c51;--desk-text:#e6edf6;--desk-muted:#a6b7ca;--desk-accent:#77b9ed}
+ body{background:#0b1320;color:var(--desk-text);scrollbar-color:#40566e #101b29}
+ header{background:linear-gradient(110deg,#101b2c,#172c40 75%,#193947);border-bottom:1px solid #40566a}
+ header>div:not(.signature){color:#bdccdc}
+ .panel,.kpi,.company-dialog,.zoomed-chart{background:var(--desk-panel);color:var(--desk-text);border-color:var(--desk-border);box-shadow:0 5px 20px #0002}
+ .panel h2,.panel h3,.kpi strong{color:var(--desk-text)}
+ .kpi:before{height:2px;background:linear-gradient(90deg,#569acb,#7495a9)}
+ label,.muted,.source-compact,.source-compact strong,.sign-legend,.compact-fields label,.query-discovery .discovery-dropdowns label,.query-heading small,.scope-line,.profile-eyebrow,.dialog-head small,.home-signal small,.pulse-panel details small,.audit-grid small,#discoveryCount,#status:after,.discovery-step>small,.discovery-dropdowns label,.radar-hero small{color:var(--desk-muted)}
+ select,input,textarea{background:#0e1928;color:var(--desk-text);border-color:#354960}
+ select option{background:#142235;color:var(--desk-text)}
+ button{background:#255f91;color:#f3f8ff}
+ button:not(:disabled):hover{filter:brightness(1.12)}
+ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visible{outline-color:#80c9ff}
+ .tabs,.grouped-tabs,main>.grouped-tabs{background:#101b2b;border-color:var(--desk-border);box-shadow:none}
+ .grouped-tabs button:not(.active),.grouped-tabs select{background:#1b2b40;color:#c8d8e9;border:1px solid #304258}
+ .grouped-tabs button.active,.quickRange button.active{background:#28649a;color:#fff;border-color:#4c8ac0}
+ .secondary-btn,.favorite-row button,.quickRange button,.scope-line button,.chart-zoom-button,.scatter-tools button,.scatter-pager button,.scatter-counts button,.query-actions #export,.query-actions #resetAll,#resetAll,.pager button:disabled,#peerChips button{background:#1e3046;color:#c6d9ec;border-color:#344b63}
+ .unified-query .query-text{color:#c3d4e6}
+ .query-discovery,.discovery-step,.pager,.report-item,.source-compact{border-color:var(--desk-border)}
+ .query-discovery summary,.source-details summary,.source-list a,.source-list code,.source-compact a,.drill,.report-item h3,.timeline-event strong,.scatter-table button{color:var(--desk-accent)}
+ a{color:var(--desk-accent)}
+ .home-hero,.report-header{background:linear-gradient(115deg,#182e49,#204559);border:1px solid #36556b}
+ .home-hero h2{color:#f5f8fc}
+ .home-columns section,.home-timeline,.audit-market,.radar-columns>div,.scroll,.analysis-scroll{border-color:var(--desk-border)}
+ .home-signal,.query-scope-summary,.insight,.insight-note,.chart-selection,.scatter-selected,.pulse-panel,.pulse-notes,.audit-grid div,.radar-hero,#radarWinners button,#radarRows button,.pulse-panel details button,.discovery #keywordChips .discovery-groups button,.company-profile,.profile-links a{background:var(--desk-raised);color:var(--desk-text);border-color:var(--desk-border)}
+ .home-signal:hover{background:#263c54}
+ .timeline-event{border-left-color:#3c6381}
+ .positive{color:#ff777a!important}.negative{color:#52d6a1!important}.neutral{color:#b9c8da!important}.warn{color:#ffbc8d}
+ th{background:#203147;color:#d4e1ef;border-color:var(--desk-border)}
+ td,.radar-band,#radarWinners button{border-color:var(--desk-border)}
+ tbody tr:nth-child(even){background:#172639}tbody tr:hover,.scatter-table tr.selected{background:#233c54!important}
+ #heat td:first-child{background:#172639;color:var(--desk-text)}
+ .pager #pageInfo{color:var(--desk-muted)}
+ .filters{background:#131f30}
+ /* Existing canvas renderers use dark axis text; retain a light plotting surface for legibility. */
+ canvas{background:#f4f7fb;border-radius:7px;color-scheme:light}
+ .chartTip{background:#101c2c;color:#f1f6fc;border:1px solid #41536a}
+ .source-footer{background:#101b29}
+ .company-option{background:#1a293c;color:#e6edf6;border-color:#34465b}
+}
