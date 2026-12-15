@@ -282,3 +282,11 @@
  .chart-view canvas,canvas{background:#dce5ed}
  .source-footer .source-compact a{color:#174e80}
 }
+
+/* Keep filter rail in normal grid flow; never overlap source footer. */
+@media screen and (min-width:1100px){
+ main>.unified-query{position:relative;top:auto;grid-row:2 / span 3;max-height:none;overflow:visible;align-self:start;z-index:auto}
+ main>.source-footer{grid-column:1/-1;grid-row:auto;margin-top:12px;position:relative;clear:both}
+ main>.grouped-tabs{position:relative;top:auto;z-index:2}
+ main>section.panel:not(.unified-query),main>#chartPanel,main>#detailPanel{grid-column:2}
+}
