@@ -248,3 +248,37 @@
 @media screen and (min-width:1100px) and (max-width:1250px){
  main{grid-template-columns:250px minmax(0,1fr);column-gap:14px}
 }
+
+/* Muted slate workspace — no pure-white desktop surfaces. */
+@media screen and (min-width:701px){
+ body{background:#34485d;color:#192d44}
+ header{background:linear-gradient(112deg,#142237,#29465d);border-bottom-color:#9ca8ae}
+ .panel,.kpi{background:#dce5ed;border-color:#a9bac9;box-shadow:0 3px 12px #14253819}
+ .status-strip,.unified-query,.source-footer{background:#c9d6e2;border-color:#a5b7c7}
+ #homePanel{background:#c4d2df;border-color:#a7bacb}
+ .home-hero,.report-header{background:linear-gradient(112deg,#213b52,#365f70)}
+ .home-columns section,.home-timeline,.intel-bubble,.intel-structure section,.intel-turns{background:#dce5ed;border-color:#a9bac9}
+ .home-signal{background:#cbd9e5}
+ .home-columns section:first-child .home-signal{background:#dfd5c7;border-left-color:#a97957}
+ .home-columns section:nth-child(2) .home-signal{background:#c8dce0;border-left-color:#568599}
+ .intel-summary{background:#d2e0ec;border-left-color:#416b8d}
+ .intel-quadrant,.intel-quadrant.q1{background:#d5e2ee;border-color:#aabfd1}
+ .intel-quadrant.q2{background:#cddfd7;border-color:#a6c0b2}
+ .intel-quadrant.q3{background:#e2d9cb;border-color:#c7b9a4}
+ .intel-industry,.intel-industry:hover{background:#dfe8ef;border-color:#aebfce}
+ .intel-heat,.intel-heat td:first-child,.intel-heat th:first-child{background:#cbd8e4;border-color:#c4d2df}
+ .intel-heat th,.intel-heat td{border-color:#c4d2df}
+ .intel-missing{background:#cbd5df}
+ select,input,textarea{background:#dce6ee;border-color:#a1b5c7;color:#192d44}
+ .grouped-tabs button.active{background:#b9cee0;color:#183d63;border-color:#b9cee0}
+ .secondary-btn,.favorite-row button,.quickRange button,.scope-line button,.chart-zoom-button,.query-actions #export,.query-actions #resetAll,#resetAll{background:#b8cbdc;border-color:#a2b7c9;color:#23435f}
+ .quickRange button.active,.quickRange button:hover{background:#265d89;color:#eef4fa}
+ .muted,label,.source-compact,.source-compact strong,.compact-fields label,.home-signal small,.timeline-event{color:#3f546a}
+ .sign-legend{background:#c2cfdb;color:#31465c;padding:4px 8px;border-radius:5px}
+ .insight,.insight-note,.query-scope-summary,.chart-selection,.scatter-selected,.radar-hero,.pulse-panel,.pulse-notes,.audit-grid div,.company-profile,.company-dialog,.zoomed-chart{background:#d2dfe9;color:#192d44;border-color:#aebfce}
+ th{background:#b9cddd;border-color:#a5b9cb}td{border-color:#b9c9d7}
+ tbody tr:nth-child(even){background:#d0dde8}tbody tr:hover{background:#c0d4e5}
+ #heat td:first-child{background:#d0dde8}
+ .chart-view canvas,canvas{background:#dce5ed}
+ .source-footer .source-compact a{color:#174e80}
+}
