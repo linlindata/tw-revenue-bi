@@ -290,3 +290,57 @@
  main>.grouped-tabs{position:relative;top:auto;z-index:2}
  main>section.panel:not(.unified-query),main>#chartPanel,main>#detailPanel{grid-column:2}
 }
+
+/* Desktop layout repair: use normal document flow instead of a multi-row rail.
+   Scoped to desktop; all mobile styles and data logic remain untouched. */
+@media screen and (min-width:701px){
+ body{background:#e3eaf1;color:#192d44}
+ main{display:flex;flex-direction:column;align-items:stretch;gap:14px;max-width:1560px;width:100%;padding:20px clamp(18px,2.2vw,34px)}
+ main>*{min-width:0;max-width:100%;flex:none;grid-column:auto;grid-row:auto}
+ main>.status-strip{order:0;margin:0}
+ main>.unified-query{order:1;position:relative;top:auto;grid-column:auto;grid-row:auto;max-height:none;overflow:visible;align-self:stretch;margin:0;padding:14px 18px}
+ main>.grouped-tabs{order:2;position:sticky;top:0;grid-column:auto;grid-row:auto;margin:0;z-index:30}
+ main>.sign-legend{order:3;grid-column:auto;grid-row:auto;margin:0;align-self:flex-start;background:transparent;padding:0 3px}
+ main>#kpis{order:4;grid-column:auto;grid-row:auto;margin:0;grid-template-columns:repeat(4,minmax(0,1fr))}
+ main>section.panel:not(.unified-query),main>#chartPanel,main>#detailPanel{order:5;grid-column:auto;grid-row:auto;margin:0;align-self:stretch}
+ main>.source-footer{order:6;grid-column:auto;grid-row:auto;margin:0}
+ main>#chartPanel:not(:has(>.panel:not([hidden]))){display:none}
+ .panel,.kpi{background:#f3f7fa;border-color:#bfcedb}
+ .status-strip,.unified-query,.source-footer{background:#e8eff5;border-color:#bdcbd9}
+ #homePanel{background:#eaf0f5;border-color:#bfcedb}
+ .home-columns section,.home-timeline,.intel-bubble,.intel-structure section,.intel-turns{background:#f3f7fa;border-color:#bfcedb}
+ .query-heading h2{margin:0}
+ .unified-query .favorite-row{max-width:620px;flex-wrap:nowrap}
+ .unified-query .favorite-row select{flex:1;min-width:0}
+ .unified-query .favorite-row button{flex:0 0 auto}
+ #queryBody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 18px;margin-top:10px;align-items:start}
+ #queryBody>*{width:auto;min-width:0}
+ #queryBody>.quickRange{grid-column:1;grid-row:1;margin:0;max-width:none;grid-template-columns:repeat(6,minmax(0,1fr))}
+ .compact-fields{grid-column:1;grid-row:2;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+ .compact-fields label:nth-child(3),.compact-fields label:nth-child(4){grid-column:auto}
+ .query-company-row{grid-column:1;grid-row:3;margin:0;gap:8px}
+ .query-discovery{grid-column:2;grid-row:1/4;margin:0;padding:0 0 0 16px;border-top:0;border-left:1px solid #bdcbd9;min-width:0}
+ .query-discovery .discovery-dropdowns{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .keyword-search{flex-wrap:nowrap}
+ .keyword-search input{flex:1;min-width:0}
+ .keyword-search button{flex:none}
+ .query-actions{grid-column:1/-1;grid-row:4;justify-content:flex-end;margin:0}
+ .query-actions button{flex:0 1 180px}
+ #homePanel{display:block}
+ #homePanel>.home-hero,#homePanel>#homeMetrics,#homePanel>.home-links,#homePanel>p{margin:0 0 12px}
+ #homePanel>.home-columns{margin:12px 0;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #homePanel>.home-timeline{margin:12px 0}
+ #homeTimeline{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .home-links{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .charts,.charts:has(>.panel:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .chart-view canvas,canvas{background:#f3f7fa}
+ .kpi strong{font-size:clamp(20px,1.7vw,28px)}
+}
+@media screen and (min-width:701px) and (max-width:1099px){
+ #queryBody{grid-template-columns:minmax(0,1fr)}
+ #queryBody>.quickRange,.compact-fields,.query-company-row,.query-discovery,.query-actions{grid-column:1;grid-row:auto}
+ .query-discovery{border-left:0;border-top:1px solid #bdcbd9;padding:10px 0 0}
+ .charts,.charts:has(>.panel:not([hidden])){grid-template-columns:1fr}
+ .home-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+ main>#kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
