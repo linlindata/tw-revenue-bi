@@ -14,6 +14,30 @@ function renderHomeIntelligence(w,byIndustry,end,m,s){
  if(finite(m.rest)&&finite(m.weighted)&&Math.abs(m.weighted-m.rest)>=5)notes.push('排除前三大企業後，年增率差距達5pp，應關注大型企業集中效應。');
  if(finite(s.delta))notes.push('近3月累計年增率較前3月變化 '+fixed(s.delta,1)+' pp。');
  }
- root.innerHTML='<div class="intel-heading"><div><small>MARKET INTELLIGENCE / 01</small><h2>市場結構與決策洞察</h2></div><span>'+esc(dateFmt(end))+'</span></div><div class="intel-summary">'+notes.map(n=>'<p>'+esc(n)+'</p>').join('')+'</div><div class="intel-heading"><div><small>INDUSTRY CYCLE / 02</small><h2>產業景氣戰略矩陣</h2></div><span>'+valid.length+' / '+w.length+' 類</span></div><div class="intel-matrix">'+groups.map(([name,desc,test],i)=>{const a=valid.filter(test).sort((a,b)=>Math.abs(b.p.delta)-Math.abs(a.p.delta));return '<section class="intel-quadrant q'+i+'"><h3>'+name+' <b>'+a.length+'</b></h3><p>'+desc+'</p><div>'+(a.map(btn).join('')||'<p>無符合產業</p>')+'</div></section>'}).join('')+'</div><p class="muted">橫向：近3月累計營收年增率；縱向：較前3月變化（pp）。零歸入非負組；每月有效樣本至少5家。點選產業深入診斷。非預測。</p><div class="intel-heading"><div><small>REVENUE HEATMAP / 03</small><h2>近6月產業營收熱力圖</h2></div><span>單月 YoY</span></div><div class="intel-heat scroll"><table><thead><tr><th>產業</th>'+months.map(t=>'<th>'+esc(dateFmt(t))+'</th>').join('')+'</tr></thead><tbody>'+ordered.map(x=>'<tr><td><button data-industry="'+esc(x.name)+'">'+esc(x.name)+'</button></td>'+months.map(t=>cell(x.name,t)).join('')+'</tr>').join('')+'</tbody></table></div><p class="muted">紅色＝正成長；綠色＝負成長；色深代表幅度（40%封頂）；—＝樣本不足或缺值。固定近6月可回溯選定期間之前。僅列期末有效產業。</p>';
- root.querySelectorAll('button[data-industry]').forEach(b=>b.onclick=()=>{$('industry').value=b.dataset.industry;switchTab('radar')});
+ root.innerHTML='<div class="intel-heading"><div><small>MARKET INTELLIGENCE / 01</small><h2>市場結構與決策洞察</h2></div><span>'+esc(dateFmt(end))+'</span></div><div class="intel-summary">'+notes.map(n=>'<p>'+esc(n)+'</p>').join('')+'</div>'+homeStructure(m,w,byIndustry,end)+'<div class="intel-heading"><div><small>INDUSTRY CYCLE / 02</small><h2>產業景氣戰略矩陣</h2></div><span>'+valid.length+' / '+w.length+' 類</span></div>'+homeBubblePlot(valid)+'<div class="intel-matrix">'+groups.map(([name,desc,test],i)=>{const a=valid.filter(test).sort((a,b)=>Math.abs(b.p.delta)-Math.abs(a.p.delta));return '<section class="intel-quadrant q'+i+'"><h3>'+name+' <b>'+a.length+'</b></h3><p>'+desc+'</p><div>'+(a.map(btn).join('')||'<p>無符合產業</p>')+'</div></section>'}).join('')+'</div><p class="muted">橫向：近3月累計營收年增率；縱向：較前3月變化（pp）。零歸入非負組；每月有效樣本至少5家。點選產業深入診斷。非預測。</p><div class="intel-heading"><div><small>REVENUE HEATMAP / 03</small><h2>近6月產業營收熱力圖</h2></div><span>單月 YoY</span></div><div class="intel-heat scroll"><table><thead><tr><th>產業</th>'+months.map(t=>'<th>'+esc(dateFmt(t))+'</th>').join('')+'</tr></thead><tbody>'+ordered.map(x=>'<tr><td><button data-industry="'+esc(x.name)+'">'+esc(x.name)+'</button></td>'+months.map(t=>cell(x.name,t)).join('')+'</tr>').join('')+'</tbody></table></div><p class="muted">紅色＝正成長；綠色＝負成長；色深代表幅度（40%封頂）；—＝樣本不足或缺值。固定近6月可回溯選定期間之前。僅列期末有效產業。</p>';
+ root.querySelectorAll('[data-industry]').forEach(b=>{b.onclick=()=>{$('industry').value=b.dataset.industry;switchTab('radar')};if(b.tagName.toLowerCase()==='g')b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.onclick()}}});
+}
+
+function homeBubblePlot(valid){
+ if(!valid.length)return '<p class="muted">六個月有效資料不足，暫無可繪製產業。</p>';
+ const W=720,H=340,L=62,R=30,T=32,B=52,cx=(L+W-R)/2,cy=(T+H-B)/2;
+ const mx=Math.max(5,...valid.map(x=>Math.abs(x.p.near))),my=Math.max(5,...valid.map(x=>Math.abs(x.p.delta))),mr=Math.max(1,...valid.map(x=>Math.max(0,x.a.rev)));
+ const X=v=>cx+v/mx*(cx-L-20),Y=v=>cy-v/my*(cy-T-20);
+ const rect=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>';
+ const label=(x,y,t)=>'<text x="'+x+'" y="'+y+'" fill="#52677c" font-size="12">'+esc(t)+'</text>';
+ let svg='<svg class="intel-bubble-svg" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="產業景氣氣泡分布圖">'+rect(L,T,cx-L,cy-T,'#edf3f9')+rect(cx,T,W-R-cx,cy-T,'#f8e9e9')+rect(L,cy,cx-L,H-B-cy,'#e7f2ed')+rect(cx,cy,W-R-cx,H-B-cy,'#faf2e6');
+ svg+='<path d="M'+L+' '+cy+'H'+(W-R)+' M'+cx+' '+T+'V'+(H-B)+'" stroke="#879bb0" stroke-dasharray="4 4"/>';
+ svg+=label(L+9,T+17,'復甦')+label(cx+9,T+17,'擴張')+label(L+9,H-B-8,'衰退')+label(cx+9,H-B-8,'減速')+label(5,18,'動能 pp')+label(5,cy+4,'0')+label(5,T+24,'+'+fixed(my,1))+label(5,H-B-8,'-'+fixed(my,1))+label(L,H-25,'-'+fixed(mx,1)+'%')+label(cx-8,H-25,'0')+label(W-R-72,H-25,'+'+fixed(mx,1)+'%')+label(cx-70,H-5,'近3月營收年增率');
+ for(const a of valid.slice().sort((a,b)=>b.a.rev-a.a.rev)){const x=X(a.p.near),y=Y(a.p.delta),r=4+14*Math.sqrt(Math.max(0,a.a.rev)/mr);svg+='<g tabindex="0" role="button" aria-label="'+esc(a.name+' '+rate(a.p.near)+' '+fixed(a.p.delta,1)+' pp')+'" data-industry="'+esc(a.name)+'"><title>'+esc(a.name+'｜近3月 '+rate(a.p.near)+'｜動能 '+fixed(a.p.delta,1)+' pp｜當月營收 '+smart(a.a.rev))+'</title><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#365f87" fill-opacity=".76" stroke="#fff" stroke-width="1.5"/></g>'}
+ return '<div class="intel-bubble">'+svg+'</svg></div><p class="muted">氣泡大小反映當月可比較樣本營收（半徑4至18）；滑鼠移至氣泡查看數值，點擊或按 Enter 深入診斷。</p>';
+}
+function homeStructure(m,w,byIndustry,end){
+ const F=Number.isFinite,fmt=v=>F(v)?fixed(v,1)+'%':'—';
+ const bar=(items)=>'<div class="intel-stack">'+items.map(([v,c])=>'<i style="width:'+Math.max(0,Math.min(100,v))+'%;background:'+c+'"></i>').join('')+'</div>';
+ const up=m.n?100*m.up/m.n:0,flat=m.n?100*m.flat/m.n:0,down=m.n?100*m.down/m.n:0;
+ const breadth=m.n>=5?'<strong>'+fmt(up)+'</strong>'+bar([[up,'#c94d55'],[flat,'#a9b6c4'],[down,'#168263']])+'<p>成長 '+m.up+' 家｜持平 '+m.flat+' 家｜衰退 '+m.down+' 家</p>':'<p>有效樣本不足5家</p>';
+ const concentration=m.n>=5&&F(m.share)?'<strong>'+fmt(m.share)+'</strong>'+bar([[m.share,'#315e86'],[100-m.share,'#cbdbe9']])+'<p>前三大企業營收占比｜排除前三大後年增 '+rate(m.rest)+'</p>':'<p>有效樣本不足</p>';
+ const turns=w.filter(x=>x.p.turn).sort((a,b)=>Math.abs(b.p.delta??0)-Math.abs(a.p.delta??0));
+ const turnList=turns.length?turns.map(x=>'<button class="intel-turn" data-industry="'+esc(x.name)+'"><span>'+esc(x.name)+'</span><b>'+esc(x.p.turn)+'</b></button>').join(''):'<p>本期未觸發方向反轉訊號。</p>';
+ return '<div class="intel-structure"><section><small>MARKET BREADTH</small><h3>企業成長擴散</h3>'+breadth+'</section><section><small>REVENUE CONCENTRATION</small><h3>營收集中程度</h3>'+concentration+'</section></div><section class="intel-turns"><small>TURNING POINT SIGNALS</small><h3>產業景氣轉折觀察</h3>'+turnList+'<p class="muted">當月年增方向與前三個月相反才觸發；各月至少5家有效樣本，非未來預測。</p></section>';
 }
